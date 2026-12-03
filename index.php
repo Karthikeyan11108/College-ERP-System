@@ -53,11 +53,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $stmt->execute(["username" => $username]);
         $user = $stmt->fetch();
 
-      if (!$user || $password !== $user["password"]) {
-    http_response_code(401);
-    echo json_encode(["message" => "Incorrect ID or password. Check your details and try again."]);
-    exit;
-}
+        if (!$user || $password !== $user["password"]) {
+            http_response_code(401);
+            echo json_encode(["message" => "Incorrect ID or password. Check your details and try again."]);
+            exit;
+        }
 
         if ($remember) {
             $params = session_get_cookie_params();
@@ -81,21 +81,22 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             "role" => $role,
             "name" => $user["full_name"],
         ]);
-   
-   
-  //  } catch (Throwable $e) {
-  //       http_response_code(500);
-  //       echo json_encode([
-  //           "message" => "DB Error: " . $e->getMessage(),
-  //       ]);
-  //   }
-   
-        } catch (Throwable $e) {
-        http_response_code(500);
-        echo json_encode(["message" => "Database connection error."]);
+    // } catch (Throwable $e) {
+    //     http_response_code(500);
+    //     echo json_encode(["message" => "Database connection error."]);
+    // }
+    
+    
+    } catch (Throwable $e) {
+      http_response_code(500);
+      echo json_encode([
+        "message" => "Database error: " . $e->getMessage(),
+        ]);
+        }
+        
+        exit;
+        
     }
-    exit;
-}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -114,67 +115,166 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 }
 body[data-role="faculty"]{--a:#0d9488;--a-dark:#115e59;--a-soft:#dff7f4}
 body[data-role="admin"]{--a:#7c3aed;--a-dark:#5b21b6;--a-soft:#efe7ff}
-*{box-sizing:border-box;margin:0;overflow: hidden;}
-body{font-family:var(--sans);color:var(--ink);min-height:100vh;display:grid;place-items:center;padding:24px;
-  background:#0f172a;position:relative;overflow-x:hidden}
-/* soft colour blobs that follow the role */
-body::before,body::after{content:"";position:fixed;width:520px;height:520px;border-radius:50%;filter:blur(110px);opacity:.55;transition:background .6s;z-index:0}
+
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{
+  font-family:var(--sans);
+  color:var(--ink);
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  background:#0f172a;
+  position:relative;
+  overflow-y:auto;
+  overflow-x:hidden;
+}
+
+/* Soft colour blobs that follow the role */
+body::before,body::after{
+  content:"";
+  position:fixed;
+  width:520px;
+  height:520px;
+  border-radius:50%;
+  filter:blur(110px);
+  opacity:.55;
+  transition:background .6s;
+  z-index:0;
+  pointer-events:none;
+}
 body::before{background:var(--a);top:-160px;left:-120px}
 body::after{background:var(--a-dark);bottom:-180px;right:-120px}
 
-.shell{position:relative;z-index:1;width:100%;max-width:960px;display:grid;grid-template-columns:1fr 1.05fr;background:#fff;border-radius:28px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.shell{
+  position:relative;
+  z-index:1;
+  width:100%;
+  max-width:960px;
+  max-height:min(700px, calc(100vh - 40px));
+  display:grid;
+  grid-template-columns:1fr 1.05fr;
+  background:#fff;
+  border-radius:28px;
+  overflow:hidden;
+  box-shadow:0 30px 80px rgba(0,0,0,.45);
+}
 
 /* Left showcase */
-.showcase{position:relative;padding:44px 40px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;min-height:600px;
-  background:linear-gradient(160deg,var(--a) 0%,var(--a-dark) 100%);transition:background .5s}
-.showcase::before{content:"";position:absolute;inset:0;background:
-  radial-gradient(circle at 85% 12%,rgba(255,255,255,.18) 0 90px,transparent 91px),
-  radial-gradient(circle at 10% 92%,rgba(255,255,255,.10) 0 150px,transparent 151px);pointer-events:none}
+.showcase{
+  position:relative;
+  padding:40px 38px;
+  color:#fff;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  background:linear-gradient(160deg,var(--a) 0%,var(--a-dark) 100%);
+  transition:background .5s;
+  overflow-y:auto;
+}
+.showcase::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:
+    radial-gradient(circle at 85% 12%,rgba(255,255,255,.18) 0 90px,transparent 91px),
+    radial-gradient(circle at 10% 92%,rgba(255,255,255,.10) 0 150px,transparent 151px);
+  pointer-events:none;
+}
 .logo{display:flex;align-items:center;gap:12px;font-weight:800;font-size:18px;position:relative}
 .logo i{width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.2);display:grid;place-items:center;font-style:normal;backdrop-filter:blur(4px)}
-.illus{position:relative;display:grid;place-items:center;margin:18px 0}
-.illus svg{width:150px;height:150px;transition:opacity .3s,transform .4s}
+.illus{position:relative;display:grid;place-items:center;margin:14px 0}
+.illus svg{width:140px;height:140px;transition:opacity .3s,transform .4s}
 .illus svg.swap{opacity:0;transform:scale(.85) rotate(-6deg)}
 .copy{position:relative}
-.copy h1{font-size:30px;line-height:1.2;font-weight:800;margin-bottom:10px;letter-spacing:-.02em}
-.copy p{opacity:.85;line-height:1.6;font-size:15px;max-width:34ch}
+.copy h1{font-size:28px;line-height:1.2;font-weight:800;margin-bottom:10px;letter-spacing:-.02em}
+.copy p{opacity:.88;line-height:1.6;font-size:14.5px;max-width:34ch}
 .copy .fade{transition:opacity .25s}
 .copy .fade.out{opacity:0}
 
-/* Right form */
-.form-side{padding:44px 44px 36px}
-.form-side h2{font-size:26px;font-weight:800;letter-spacing:-.02em}
-.sub{color:var(--muted);font-size:15px;margin:6px 0 24px}
+/* Right form with dedicated vertical scrollbar */
+.form-side{
+  padding:36px 40px 32px;
+  overflow-y:auto;
+  max-height:100%;
+  scrollbar-width:thin;
+  scrollbar-color:#cbd5e1 transparent;
+}
+.form-side::-webkit-scrollbar{width:7px}
+.form-side::-webkit-scrollbar-track{background:transparent}
+.form-side::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:999px}
+.form-side::-webkit-scrollbar-thumb:hover{background:#94a3b8}
 
-.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:24px}
-.role{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:14px 6px 12px;cursor:pointer;font:600 13px var(--sans);color:var(--muted);
-  display:flex;flex-direction:column;align-items:center;gap:8px;transition:border-color .2s,background .2s,color .2s,transform .15s}
-.role svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.form-side h2{font-size:26px;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--muted);font-size:14.5px;margin:6px 0 20px}
+
+.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+.role{
+  border:1.5px solid var(--line);
+  background:#fff;
+  border-radius:14px;
+  padding:12px 6px 10px;
+  cursor:pointer;
+  font:600 13px var(--sans);
+  color:var(--muted);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:7px;
+  transition:border-color .2s,background .2s,color .2s,transform .15s;
+}
+.role svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .role:hover{border-color:var(--a)}
 .role:active{transform:scale(.97)}
 .role[aria-selected="true"]{border-color:var(--a);background:var(--a-soft);color:var(--a-dark)}
 
-.field{margin-bottom:16px}
-label{display:block;font-size:13.5px;font-weight:600;margin-bottom:7px}
+.field{margin-bottom:14px}
+label{display:block;font-size:13.5px;font-weight:600;margin-bottom:6px}
 .input{position:relative}
 .input>svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;stroke:#98a1b6;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-input[type=text],input[type=password]{width:100%;height:50px;padding:0 74px 0 44px;border:1.5px solid var(--line);border-radius:12px;font:500 15px var(--sans);color:var(--ink);background:#f8f9fc;transition:border-color .15s,box-shadow .15s,background .15s}
+input[type=text],input[type=password]{
+  width:100%;
+  height:48px;
+  padding:0 74px 0 44px;
+  border:1.5px solid var(--line);
+  border-radius:12px;
+  font:500 15px var(--sans);
+  color:var(--ink);
+  background:#f8f9fc;
+  transition:border-color .15s,box-shadow .15s,background .15s;
+}
 input[type=text]{padding-right:14px}
 input:focus{outline:none;background:#fff;border-color:var(--a);box-shadow:0 0 0 4px color-mix(in srgb,var(--a) 18%,transparent)}
-.field.invalid input{border-color:var(--danger)}
-.msg{display:none;color:var(--danger);font-size:13px;margin-top:6px}
+.field.invalid input{border-color:var(--danger);background:#fffafa}
+.msg{display:none;color:var(--danger);font-size:12.5px;font-weight:500;margin-top:5px;line-height:1.35}
 .field.invalid .msg{display:block}
-.toggle{position:absolute;right:8px;top:8px;height:34px;padding:0 12px;border:0;background:none;color:var(--a-dark);font:600 13px var(--sans);cursor:pointer;border-radius:8px}
+.toggle{position:absolute;right:8px;top:7px;height:34px;padding:0 12px;border:0;background:none;color:var(--a-dark);font:600 13px var(--sans);cursor:pointer;border-radius:8px}
 .toggle:hover{background:var(--a-soft)}
 
-.row{display:flex;justify-content:space-between;align-items:center;margin:2px 0 22px;font-size:14px}
+.row{display:flex;justify-content:space-between;align-items:center;margin:4px 0 18px;font-size:13.5px;gap:12px;flex-wrap:wrap}
 .check{display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500;margin:0;color:var(--muted)}
-.check input{width:17px;height:17px;accent-color:var(--a)}
+.check input{width:16px;height:16px;accent-color:var(--a)}
 a{color:var(--a-dark);font-weight:600;text-decoration:none}
 a:hover{text-decoration:underline}
 
-.submit{width:100%;height:52px;border:0;border-radius:12px;background:var(--a);color:#fff;font:700 15px var(--sans);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;
-  box-shadow:0 8px 20px color-mix(in srgb,var(--a) 35%,transparent);transition:background .3s,transform .15s,box-shadow .3s}
+.submit{
+  width:100%;
+  height:50px;
+  border:0;
+  border-radius:12px;
+  background:var(--a);
+  color:#fff;
+  font:700 15px var(--sans);
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  box-shadow:0 8px 20px color-mix(in srgb,var(--a) 35%,transparent);
+  transition:background .3s,transform .15s,box-shadow .3s;
+}
 .submit:hover{background:var(--a-dark)}
 .submit:active{transform:translateY(1px)}
 .submit:disabled{opacity:.75;cursor:progress}
@@ -182,18 +282,24 @@ a:hover{text-decoration:underline}
 .submit.loading .spinner{display:block}
 @keyframes spin{to{transform:rotate(360deg)}}
 
-.alert{display:none;padding:12px 14px;border-radius:12px;font-size:14px;margin-bottom:16px;font-weight:500}
-.alert.error{display:block;background:#fef0ee;color:var(--danger)}
-.alert.success{display:block;background:#e6f6ef;color:var(--ok)}
-.help{margin-top:22px;font-size:13px;color:var(--muted);text-align:center}
+.alert{display:none;padding:11px 14px;border-radius:12px;font-size:13.5px;margin-bottom:14px;font-weight:500;line-height:1.4}
+.alert.error{display:block;background:#fef0ee;color:var(--danger);border:1px solid rgba(217,45,32,.2)}
+.alert.success{display:block;background:#e6f6ef;color:var(--ok);border:1px solid rgba(18,128,92,.2)}
+.help{margin-top:18px;font-size:13px;color:var(--muted);text-align:center}
 
 :focus-visible{outline:2px solid var(--a);outline-offset:2px}
 @media (max-width:820px){
-  .shell{grid-template-columns:1fr;max-width:480px}
-  .showcase{min-height:0;padding:26px 28px}
+  body{align-items:flex-start;padding:14px}
+  .shell{
+    grid-template-columns:1fr;
+    max-width:480px;
+    max-height:calc(100vh - 28px);
+    overflow-y:auto;
+  }
+  .showcase{padding:22px 24px;overflow-y:visible}
   .illus,.copy p{display:none}
-  .copy h1{font-size:22px;margin:14px 0 0}
-  .form-side{padding:30px 24px 28px}
+  .copy h1{font-size:21px;margin:10px 0 0}
+  .form-side{padding:24px 22px;overflow-y:visible;max-height:none}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:1.5s!important}}
 </style>
@@ -215,7 +321,7 @@ a:hover{text-decoration:underline}
     </div>
   </aside>
 
-  <section class="form-side">
+  <section class="form-side" id="formSide">
     <h2>Welcome back</h2>
     <p class="sub">Select your role to sign in to the campus portal.</p>
 
@@ -238,7 +344,7 @@ a:hover{text-decoration:underline}
         <label for="username" id="userLabel">Register number</label>
         <div class="input">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>
-          <input type="text" id="username" autocomplete="username" placeholder="e.g. 21CS1042">
+          <input type="text" id="username" autocomplete="username" placeholder="e.g. 2025110022">
         </div>
         <div class="msg" id="userMsg"></div>
       </div>
@@ -280,7 +386,7 @@ const ROLES = {
     title:"Run admissions, staff and reports.", text:"Control user access, review fee collections and keep academic records accurate across departments.",
     icon:'<path d="M60 12l42 16v30c0 26-17 44-42 50-25-6-42-24-42-50V28l42-16z"/><path d="M42 60l14 14 26-28"/>' }
 };
-const REDIRECTS = { student:"/student/dashboard", faculty:"/faculty/dashboard", admin:"/admin/dashboard" };
+const REDIRECTS = { student:"Student/Dashboard.php", faculty:"/faculty/dashboard", admin:"/admin/dashboard" };
 
 let role = "student";
 const $ = id => document.getElementById(id);
@@ -324,7 +430,11 @@ function clearErrors(){
   $("alert").className = "alert";
 }
 const fieldError = (f,m,t) => { $(f).classList.add("invalid"); $(m).textContent = t; };
-const showAlert = (type,text) => { $("alert").className = "alert " + type; $("alert").textContent = text; };
+const showAlert = (type,text) => {
+  $("alert").className = "alert " + type;
+  $("alert").textContent = text;
+  $("formSide").scrollTo({ top: 0, behavior: "smooth" });
+};
 
 function validate(){
   clearErrors();
@@ -354,7 +464,11 @@ async function authenticate(payload){
 
 $("loginForm").addEventListener("submit", async e => {
   e.preventDefault();
-  if(!validate()) return;
+  if(!validate()){
+    const firstInvalid = document.querySelector(".field.invalid");
+    if(firstInvalid) firstInvalid.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    return;
+  }
   const btn = $("submitBtn");
   btn.disabled = true; btn.classList.add("loading");
   try{
